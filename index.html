@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1a0710">
+<title>Закрытый канал 18+</title>
+<style>
+:root{
+  --bg:#1a0710; --bg2:#2b0b1a; --line:#5a1d3a;
+  --text:#fbeef2; --muted:#c9a3b2; --accent:#ff3d6e; --accent2:#ff7a5c;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%) no-repeat,var(--bg);
+  color:var(--text);line-height:1.5;
+  padding:calc(24px + var(--safe-t)) 18px calc(28px + var(--safe-b));
+  display:flex;justify-content:center;
+}
+main{width:100%;max-width:440px;text-align:center}
+.badge{display:inline-block;border:1.5px solid var(--accent);color:var(--accent);
+  border-radius:999px;padding:2px 12px;font-weight:700;font-size:.9rem;margin-bottom:18px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;line-height:1.15;font-weight:700;letter-spacing:.2px}
+.lead{color:var(--muted);margin:12px auto 26px;max-width:34ch}
+.cta{
+  display:block;width:100%;text-decoration:none;color:#fff;font-weight:700;font-size:1.15rem;
+  padding:18px 20px;border-radius:16px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 0 0 0 rgba(255,61,110,.6),0 10px 30px rgba(255,61,110,.35);
+  animation:pulse 2.4s ease-out infinite;
+}
+.cta + .cta{margin-top:16px}
+.cta:active{transform:scale(.98)}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(255,61,110,0),0 10px 30px rgba(255,61,110,.35)}100%{box-shadow:0 0 0 0 rgba(255,61,110,0),0 10px 30px rgba(255,61,110,.35)}}
+.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{margin-top:30px;color:var(--muted);font-size:.78rem}
+@media (prefers-reduced-motion:reduce){.cta{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="badge">18+</div>
+  <h1 id="title">Закрытый канал в Telegram</h1>
+  <p class="lead" id="lead">Новый контент каждый день. Присоединяйтесь — бесплатно и без регистрации.</p>
+  <a class="cta" id="b1" href="https://t.me/your_channel" target="_blank" rel="noopener nofollow">Перейти в Telegram</a>
+  <a class="cta" id="b2" href="https://t.me/your_mirror" target="_blank" rel="noopener nofollow">Перейти в Telegram (зеркало)</a>
+  <footer id="footer">Нажимая кнопку, вы подтверждаете, что вам исполнилось 18 лет.</footer>
+</main>
+<script>
+/* Тексты и ссылки берутся из config.json (меняются через admin.html) */
+fetch("config.json?" + Date.now()).then(function (r) { return r.json(); }).then(function (c) {
+  function set(id, t) { if (t) document.getElementById(id).textContent = t; }
+  set("title", c.title); set("lead", c.lead); set("footer", c.footer);
+  [["b1", c.button1], ["b2", c.button2]].forEach(function (p) {
+    if (!p[1]) return;
+    var a = document.getElementById(p[0]);
+    if (p[1].text) a.textContent = p[1].text;
+    if (p[1].url) a.href = p[1].url;
+  });
+}).catch(function () {});
+</script>
+</body>
+</html>

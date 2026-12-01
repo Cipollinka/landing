@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Адмінка</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:system-ui,sans-serif;background:#1a0710;color:#fbeef2;display:flex;justify-content:center}
+main{width:100%;max-width:560px}
+h1{font-size:1.4rem}h2{font-size:1.05rem;margin:26px 0 8px}
+label{display:block;margin:10px 0 4px;color:#c9a3b2;font-size:.85rem}
+input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #5a1d3a;background:#2b0b1a;color:#fbeef2;font:inherit}
+textarea{min-height:320px;font-family:ui-monospace,Menlo,monospace;font-size:.8rem}
+button{margin-top:14px;padding:12px 18px;border:0;border-radius:10px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff3d6e,#ff7a5c);cursor:pointer}
+button.sec{background:#3a1024;border:1px solid #5a1d3a}
+.row{display:flex;gap:10px}.row>*{flex:1}
+#msg{margin-top:14px;min-height:1.4em;font-size:.9rem}
+.ok{color:#7be0a0}.err{color:#ff8a8a}
+small{color:#c9a3b2}
+</style>
+</head>
+<body>
+<main>
+<h1>Адмінка сайту</h1>
+<small>Зміни зберігаються прямо в GitHub-репозиторій, сайт оновиться сам за 1–2 хвилини.</small>
+
+<h2>1. Підключення</h2>
+<label>Репозиторій (користувач/назва)</label>
+<input id="repo" placeholder="myuser/myrepo">
+<div class="row">
+  <div><label>Гілка</label><input id="branch" value="main"></div>
+  <div><label>Токен GitHub</label><input id="token" type="password" placeholder="github_pat_..."></div>
+</div>
+<label style="display:flex;gap:8px;align-items:center"><input id="remember" type="checkbox" style="width:auto"> Запам'ятати в цьому браузері</label>
+<button id="load">Завантажити налаштування</button>
+
+<h2>2. Тексти та посилання</h2>
+<label>Заголовок</label><input id="title">
+<label>Опис</label><textarea id="lead" style="min-height:70px"></textarea>
+<label>Кнопка 1 — текст</label><input id="t1">
+<label>Кнопка 1 — посилання</label><input id="u1">
+<label>Кнопка 2 — текст</label><input id="t2">
+<label>Кнопка 2 — посилання</label><input id="u2">
+<label>Текст внизу</label><input id="footer">
+<button id="save">Зберегти</button>
+
+<h2>3. Редактор коду</h2>
+<label>Файл</label>
+<select id="file"><option>index.html</option><option>config.json</option><option>admin.html</option></select>
+<button class="sec" id="loadf">Відкрити файл</button>
+<textarea id="code" spellcheck="false"></textarea>
+<button id="savef">Зберегти файл</button>
+
+<div id="msg"></div>
+</main>
+<script>
+var $ = function (i) { return document.getElementById(i); };
+var shas = {};
+try { ["repo","branch","token"].forEach(function (k) { var v = localStorage.getItem("adm_" + k); if (v) $(k).value = v; }); } catch (e) {}
+
+function say(t, ok) { $("msg").textContent = t; $("msg").className = ok ? "ok" : "err"; }
+function enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+function dec(s) { return decodeURIComponent(escape(atob(s.replace(/\n/g, "")))); }
+function api(path, opt) {
+  var url = "https://api.github.com/repos/" + $("repo").value.trim() + "/contents/" + path;
+  opt = opt || {};
+  opt.headers = { "Authorization": "Bearer " + $("token").value.trim(), "Accept": "application/vnd.github+json" };
+  if (!opt.method || opt.method === "GET") url += "?ref=" + encodeURIComponent($("branch").value.trim()) + "&t=" + Date.now();
+  return fetch(url, opt).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || r.status); return j; }); });
+}
+function read(path) { return api(path).then(function (j) { shas[path] = j.sha; return dec(j.content); }); }
+function write(path, text) {
+  return api(path, { method: "PUT", body: JSON.stringify({
+    message: "Update " + path + " via admin", content: enc(text),
+    sha: shas[path], branch: $("branch").value.trim() }) }).then(function (j) { shas[path] = j.content.sha; });
+}
+function remember() {
+  try { ["repo","branch","token"].forEach(function (k) {
+    if ($("remember").checked) localStorage.setItem("adm_" + k, $(k).value); else localStorage.removeItem("adm_" + k); }); } catch (e) {}
+}
+
+$("load").onclick = function () {
+  remember(); say("Завантаження...", true);
+  read("config.json").then(function (t) {
+    var c = JSON.parse(t);
+    $("title").value = c.title || ""; $("lead").value = c.lead || ""; $("footer").value = c.footer || "";
+    $("t1").value = (c.button1 || {}).text || ""; $("u1").value = (c.button1 || {}).url || "";
+    $("t2").value = (c.button2 || {}).text || ""; $("u2").value = (c.button2 || {}).url || "";
+    say("Налаштування завантажено.", true);
+  }).catch(function (e) { say("Помилка: " + e.message, false); });
+};
+$("save").onclick = function () {
+  if (!shas["config.json"]) return say("Спочатку натисніть «Завантажити налаштування».", false);
+  var c = { title: $("title").value, lead: $("lead").value,
+    button1: { text: $("t1").value, url: $("u1").value },
+    button2: { text: $("t2").value, url: $("u2").value }, footer: $("footer").value };
+  say("Збереження...", true);
+  write("config.json", JSON.stringify(c, null, 2) + "\n").then(function () {
+    say("Збережено. Сайт оновиться за 1–2 хвилини.", true);
+  }).catch(function (e) { say("Помилка: " + e.message, false); });
+};
+$("loadf").onclick = function () {
+  remember(); var f = $("file").value; say("Відкриваю " + f + "...", true);
+  read(f).then(function (t) { $("code").value = t; say(f + " відкрито.", true); })
+    .catch(function (e) { say("Помилка: " + e.message, false); });
+};
+$("savef").onclick = function () {
+  var f = $("file").value;
+  if (!shas[f]) return say("Спочатку відкрийте файл.", false);
+  say("Збереження " + f + "...", true);
+  write(f, $("code").value).then(function () { say(f + " збережено.", true); })
+    .catch(function (e) { say("Помилка: " + e.message, false); });
+};
+</script>
+</body>
+</html>
