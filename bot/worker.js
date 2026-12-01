@@ -24,7 +24,10 @@ const MENU = { inline_keyboard: [
 
 export default {
   async fetch(req, env) {
-    if (req.method !== "POST") return new Response("ok");
+    if (req.method !== "POST") { // діагностика: показує, які змінні задані (без значень)
+      const names = ["BOT_TOKEN", "GITHUB_TOKEN", "GH_REPO", "ADMIN_IDS", "WEBHOOK_SECRET"];
+      return new Response("ok\n" + names.map((n) => n + ": " + (env[n] ? "set" : "MISSING")).join("\n"));
+    }
     if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET)
       return new Response("forbidden", { status: 403 });
     const upd = await req.json();
