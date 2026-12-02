@@ -51,15 +51,21 @@ footer{margin-top:30px;color:var(--muted);font-size:.78rem}
   <footer id="footer">Нажимая кнопку, вы подтверждаете, что вам исполнилось 18 лет.</footer>
 </main>
 <script>
-/* Тексты и ссылки берутся из config.json (меняются через admin.html) */
+var TRACKER = "https://landing-admin-bot.opodilko122.workers.dev";
+
+var b1 = document.getElementById("b1"), b2 = document.getElementById("b2");
+if (TRACKER) {
+  b1.href = TRACKER + "/go/1";
+  b2.href = TRACKER + "/go/2";
+  try { navigator.sendBeacon(TRACKER + "/view"); } catch (e) {}
+}
 fetch("config.json?" + Date.now()).then(function (r) { return r.json(); }).then(function (c) {
   function set(id, t) { if (t) document.getElementById(id).textContent = t; }
   set("title", c.title); set("lead", c.lead); set("footer", c.footer);
-  [["b1", c.button1], ["b2", c.button2]].forEach(function (p) {
+  [[b1, c.button1], [b2, c.button2]].forEach(function (p) {
     if (!p[1]) return;
-    var a = document.getElementById(p[0]);
-    if (p[1].text) a.textContent = p[1].text;
-    if (p[1].url) a.href = p[1].url;
+    if (p[1].text) p[0].textContent = p[1].text;
+    if (!TRACKER && p[1].url) p[0].href = p[1].url;
   });
 }).catch(function () {});
 </script>
