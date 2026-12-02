@@ -1,3 +1,4 @@
+
 const FIELDS = {
   l1: { label: "Кнопка 1 — посилання", path: ["button1", "url"], link: true, ph: "https://t.me/..." },
   l2: { label: "Кнопка 2 — посилання", path: ["button2", "url"], link: true, ph: "https://t.me/..." },
@@ -6,14 +7,16 @@ const FIELDS = {
   ti: { label: "Заголовок", path: ["title"], ph: "Новий заголовок" },
   le: { label: "Опис", path: ["lead"], ph: "Новий опис" },
   fo: { label: "Текст внизу", path: ["footer"], ph: "Новий текст" },
+  bg: { label: "Фон — картинка", path: ["bg"], img: true, ph: "https://... або bg.jpg (- щоб прибрати)" },
 };
+const IMG = /^[\w\-./]+\.(jpe?g|png|webp|avif|gif)$/i;
 
 const MENU = { inline_keyboard: [
   [{ text: "🔗 Посилання 1", callback_data: "l1" }, { text: "🔗 Посилання 2", callback_data: "l2" }],
   [{ text: "✏️ Текст кнопки 1", callback_data: "t1" }, { text: "✏️ Текст кнопки 2", callback_data: "t2" }],
   [{ text: "🔁 Поміняти кнопки місцями", callback_data: "sw" }],
   [{ text: "📝 Заголовок", callback_data: "ti" }, { text: "📝 Опис", callback_data: "le" }],
-  [{ text: "📝 Текст внизу", callback_data: "fo" }],
+  [{ text: "📝 Текст внизу", callback_data: "fo" }, { text: "🖼 Фон", callback_data: "bg" }],
   [{ text: "📊 Статистика кліків", callback_data: "st" }],
   [{ text: "🔄 Оновити", callback_data: "rf" }],
 ] };
@@ -77,7 +80,10 @@ async function currentCfg(env) {
 
 function dop(env, path, params = {}) {
   const stub = env.STATS.get(env.STATS.idFromName("main"));
-  return stub.fetch("https://do" + path + "?" + new URLSearchParams(params)).then((r) => r.json());
+  return stub.fetch("https://do" + path + "?" + new URLSearchParams(params)).then(async (r) => {
+    if (!r.ok) throw new Error("DO " + r.status + ": " + (await r.text()).slice(0, 200));
+    return r.json();
+  });
 }
 
 /* ---------- Бот ---------- */
@@ -115,12 +121,18 @@ async function onMessage(m, chat, env) {
     await tg(env, "sendMessage", { chat_id: chat, text: fmt(cfg), reply_markup: MENU, disable_web_page_preview: true });
     return;
   }
-  const val = m.text.trim();
-  if (f.link && !OKURL.test(val)) {
+  let val = m.text.trim();
+  if (f.img) {
+    if (val === "-") val = "";
+    else if (!OKURL.test(val) && !IMG.test(val)) {
+      await tg(env, "sendMessage", { chat_id: chat, text: "Потрібне посилання https://... на картинку або назва файлу з репозиторію (наприклад bg.jpg). Щоб прибрати фон, надішліть -", reply_markup: MENU });
+      return;
+    }
+  } else if (f.link && !OKURL.test(val)) {
     await tg(env, "sendMessage", { chat_id: chat, text: "Посилання має починатись з https:// і не містити пробілів. Натисніть кнопку ще раз і спробуйте знову.", reply_markup: MENU });
     return;
   }
-  if (!val || val.length > 300) {
+  if ((!val && !f.img) || val.length > 300) {
     await tg(env, "sendMessage", { chat_id: chat, text: "Текст має бути від 1 до 300 символів.", reply_markup: MENU });
     return;
   }
@@ -132,16 +144,19 @@ async function onMessage(m, chat, env) {
 }
 
 async function sync(env, cfg) {
-  if (!env.STATS) return;
+  if (!env.STATS) return [];
+  const errs = [];
   for (const slot of [1, 2]) {
-    const url = cfg["button" + slot].url;
-    if (OKURL.test(url)) await dop(env, "/set", { slot, url }).catch(() => {});
+    const url = (cfg["button" + slot] || {}).url || "";
+    if (!OKURL.test(url)) { errs.push(`Кнопка ${slot}: посилання не задано або не починається з https://`); continue; }
+    try { await dop(env, "/set", { slot, url }); } catch (e) { errs.push(`Кнопка ${slot}: ${e.message}`); }
   }
+  return errs;
 }
 
 async function statsText(env, cfg) {
   if (!env.STATS) return "Трекер не підключено: у wrangler.toml немає Durable Object STATS.";
-  await sync(env, cfg);
+  const errs = await sync(env, cfg);
   const s = await dop(env, "/stats");
   const tz = env.TZ || "Europe/Kyiv";
   const d = (ms) => new Date(ms).toLocaleString("uk-UA", { timeZone: tz, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -155,6 +170,7 @@ async function statsText(env, cfg) {
     t += "\n🗂 Попередні посилання:\n";
     s.archive.forEach((a) => { t += `• ${a.url} — ${a.clicks} кл. (${d(a.since)} – ${d(a.until)})\n`; });
   }
+  if (errs.length) t += "\n⚠️ " + errs.join("\n⚠️ ") + "\n";
   return t;
 }
 
@@ -164,7 +180,7 @@ function set(o, path, v) {
   o[path[path.length - 1]] = v;
 }
 function fmt(c) {
-  return `Заголовок: ${c.title}\nОпис: ${c.lead}\n\nКнопка 1: ${c.button1.text}\n${c.button1.url}\n\nКнопка 2: ${c.button2.text}\n${c.button2.url}\n\nВнизу: ${c.footer}`;
+  return `Заголовок: ${c.title}\nОпис: ${c.lead}\n\nКнопка 1: ${c.button1.text}\n${c.button1.url}\n\nКнопка 2: ${c.button2.text}\n${c.button2.url}\n\nВнизу: ${c.footer}\nФон: ${c.bg || "—"}`;
 }
 
 function tg(env, method, body) {
