@@ -1,3 +1,6 @@
+// Telegram-адмінка + трекер кліків для лендінгу. Cloudflare Worker + Durable Object (безкоштовно).
+// Змінні: BOT_TOKEN, GITHUB_TOKEN, GH_REPO, GH_BRANCH, ADMIN_IDS, WEBHOOK_SECRET, TZ (необов'язково, напр. Europe/Kyiv)
+// Binding: STATS (Durable Object, клас Stats) — задається у wrangler.toml
 
 const FIELDS = {
   l1: { label: "Кнопка 1 — посилання", path: ["button1", "url"], link: true, ph: "https://t.me/..." },
@@ -22,7 +25,13 @@ const MENU = { inline_keyboard: [
 ] };
 const STATS_MENU = { inline_keyboard: [
   [{ text: "🔄 Оновити статистику", callback_data: "st" }],
+  [{ text: "🗑 Скинути статистику", callback_data: "rs" }],
   [{ text: "⬅️ Меню", callback_data: "rf" }],
+] };
+
+const RESET_MENU = { inline_keyboard: [
+  [{ text: "✅ Так, скинути все", callback_data: "rsy" }],
+  [{ text: "↩️ Скасувати", callback_data: "st" }],
 ] };
 
 const OKURL = /^https:\/\/\S+$/;
@@ -94,6 +103,15 @@ async function onCallback(cb, chat, env) {
   const edit = (text, markup) => tg(env, "editMessageText", { chat_id: chat, message_id: cb.message.message_id,
     text, reply_markup: markup, disable_web_page_preview: true });
   if (d === "st") { await edit(await statsText(env, cfg), STATS_MENU); return; }
+  if (d === "rs") {
+    await edit("⚠️ Скинути всю статистику?\n\nБудуть обнулені кліки, відвідування сторінки й архів посилань. Лічильники поточних посилань почнуться з нуля. Це не можна скасувати.", RESET_MENU);
+    return;
+  }
+  if (d === "rsy") {
+    if (env.STATS) await dop(env, "/reset");
+    await edit("✅ Статистику скинуто.\n\n" + (await statsText(env, cfg)), STATS_MENU);
+    return;
+  }
   if (d === "sw" || d === "rf") {
     let note = "";
     if (d === "sw") {
@@ -258,6 +276,13 @@ export class Stats {
     this.sql.exec("INSERT INTO views(day, n) VALUES(?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", this.day());
     return { ok: 1 };
   }
+  reset() { // примусове скидання: усе обнулюється, поточні посилання починають рахунок з нуля
+    this.sql.exec("DELETE FROM days");
+    this.sql.exec("DELETE FROM views");
+    this.sql.exec("DELETE FROM campaigns WHERE id NOT IN (SELECT cid FROM slots)");
+    this.sql.exec("UPDATE campaigns SET clicks = 0, since = ?, until = NULL", Date.now());
+    return { ok: 1 };
+  }
   stats() {
     const today = this.day(), from = this.day(6);
     const slots = [1, 2].map((slot) => {
@@ -279,6 +304,7 @@ export class Stats {
       case "/set": this.setLink(slot, url); return Response.json({ ok: 1 });
       case "/swap": return Response.json(this.swap());
       case "/view": return Response.json(this.view());
+      case "/reset": return Response.json(this.reset());
       case "/stats": return Response.json(this.stats());
     }
     return new Response("not found", { status: 404 });
