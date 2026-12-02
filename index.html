@@ -4,52 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1a0710">
+<meta name="theme-color" content="#12040b">
 <title>Закрытый канал 18+</title>
 <style>
 :root{
-  --bg:#1a0710; --bg2:#2b0b1a; --line:#5a1d3a;
-  --text:#fbeef2; --muted:#c9a3b2; --accent:#ff3d6e; --accent2:#ff7a5c;
+  --bg:#12040b; --text:#fbeef2; --muted:#d3aab9; --accent:#ff3d6e; --accent2:#ff7a5c;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
 body{
-  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
-  background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%) no-repeat,var(--bg);
-  color:var(--text);line-height:1.5;
-  padding:calc(24px + var(--safe-t)) 18px calc(28px + var(--safe-b));
-  display:flex;justify-content:center;
+  font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;
+  min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;
+  padding:calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b));overflow-x:hidden;
 }
-main{width:100%;max-width:440px;text-align:center}
-.badge{display:inline-block;border:1.5px solid var(--accent);color:var(--accent);
-  border-radius:999px;padding:2px 12px;font-weight:700;font-size:.9rem;margin-bottom:18px}
-h1{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;line-height:1.15;font-weight:700;letter-spacing:.2px}
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:var(--bg)}
+.bg .img{position:absolute;inset:-6%;background:center/cover no-repeat;opacity:0;transition:opacity 1.4s;animation:zoom 30s ease-in-out infinite alternate}
+.bg .img.on{opacity:.6}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,4,11,.35),rgba(18,4,11,.8) 65%,var(--bg))}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);animation:drift 16s ease-in-out infinite alternate;will-change:transform}
+.o1{width:70vmax;height:70vmax;left:-30vmax;top:-26vmax;background:#ff2d6f;opacity:.55}
+.o2{width:56vmax;height:56vmax;right:-24vmax;top:22vh;background:#7a0f3a;opacity:.7;animation-delay:-6s}
+.o3{width:46vmax;height:46vmax;left:6vw;bottom:-28vmax;background:#ff7a5c;opacity:.4;animation-delay:-11s}
+.silk{position:absolute;left:0;bottom:0;width:200%;height:46vh;opacity:.5;animation:slide 22s linear infinite}
+.silk.s2{opacity:.3;height:38vh;animation-duration:34s;animation-direction:reverse}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.15)}}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes zoom{to{transform:scale(1.12) translate(-1.5%,-1%)}}
+main{
+  width:100%;max-width:440px;text-align:center;padding:30px 20px 24px;border-radius:26px;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(255,140,170,.25);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.rise{opacity:0;transform:translateY(14px);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+.rise:nth-child(2){animation-delay:.08s}.rise:nth-child(3){animation-delay:.16s}
+.rise:nth-child(4){animation-delay:.26s}.rise:nth-child(5){animation-delay:.36s}.rise:nth-child(6){animation-delay:.5s}
+@keyframes rise{to{opacity:1;transform:none}}
+.badge{display:inline-block;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;
+  padding:2px 13px;font-weight:700;font-size:.9rem;margin-bottom:18px;box-shadow:0 0 18px rgba(255,61,110,.45)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;line-height:1.15;font-weight:700;letter-spacing:.2px;
+  background:linear-gradient(100deg,#fff 20%,#ffb3c6 45%,#fff 70%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
 .lead{color:var(--muted);margin:12px auto 26px;max-width:34ch}
+
 .cta{
-  display:block;width:100%;text-decoration:none;color:#fff;font-weight:700;font-size:1.15rem;
-  padding:18px 20px;border-radius:16px;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 0 0 0 rgba(255,61,110,.6),0 10px 30px rgba(255,61,110,.35);
-  animation:pulse 2.4s ease-out infinite;
+  position:relative;overflow:hidden;display:block;width:100%;text-decoration:none;color:#fff;font-weight:700;font-size:1.15rem;
+  padding:18px 20px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 0 0 0 rgba(255,61,110,.6),0 10px 30px rgba(255,61,110,.4);animation:pulse 2.4s ease-out infinite;
+  transition:transform .15s;
 }
+.cta::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:sweep 3.6s ease-in-out infinite}
 .cta + .cta{margin-top:16px}
-.cta:active{transform:scale(.98)}
-@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(255,61,110,0),0 10px 30px rgba(255,61,110,.35)}100%{box-shadow:0 0 0 0 rgba(255,61,110,0),0 10px 30px rgba(255,61,110,.35)}}
+.cta + .cta::after{animation-delay:1.2s}
+.cta:active{transform:scale(.97)}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(255,61,110,0),0 10px 30px rgba(255,61,110,.4)}100%{box-shadow:0 0 0 0 rgba(255,61,110,0),0 10px 30px rgba(255,61,110,.4)}}
+@keyframes sweep{0%,55%{left:-60%}100%{left:130%}}
 .cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
-footer{margin-top:30px;color:var(--muted);font-size:.78rem}
-@media (prefers-reduced-motion:reduce){.cta{animation:none}}
+footer{margin-top:26px;color:var(--muted);font-size:.78rem}
+
+@media (prefers-reduced-motion:reduce){
+  .cta,.cta::after,.orb,.silk,.bg .img,h1{animation:none}
+  .rise{opacity:1;transform:none;animation:none}
+}
 </style>
 </head>
 <body>
+
+<div class="bg" aria-hidden="true">
+  <div class="img" id="bgimg"></div>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <svg class="silk" viewBox="0 0 1440 200" preserveAspectRatio="none">
+    <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff3d6e" stop-opacity=".55"/><stop offset="1" stop-color="#3a0a1e" stop-opacity="0"/></linearGradient></defs>
+    <path fill="url(#g1)" d="M0 90 C180 20 360 160 540 90 S900 20 1080 90 1260 160 1440 90 V200 H0Z"/>
+  </svg>
+  <svg class="silk s2" viewBox="0 0 1440 200" preserveAspectRatio="none">
+    <defs><linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7a5c" stop-opacity=".4"/><stop offset="1" stop-color="#3a0a1e" stop-opacity="0"/></linearGradient></defs>
+    <path fill="url(#g2)" d="M0 110 C240 160 480 40 720 110 S1200 160 1440 110 V200 H0Z"/>
+  </svg>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
 <main>
-  <div class="badge">18+</div>
-  <h1 id="title">Закрытый канал в Telegram</h1>
-  <p class="lead" id="lead">Новый контент каждый день. Присоединяйтесь — бесплатно и без регистрации.</p>
-  <a class="cta" id="b1" href="https://t.me/your_channel" target="_blank" rel="noopener nofollow">Перейти в Telegram</a>
-  <a class="cta" id="b2" href="https://t.me/your_mirror" target="_blank" rel="noopener nofollow">Перейти в Telegram (зеркало)</a>
-  <footer id="footer">Нажимая кнопку, вы подтверждаете, что вам исполнилось 18 лет.</footer>
+  <div class="badge rise">18+</div>
+  <h1 class="rise" id="title">Закрытый канал в Telegram</h1>
+  <p class="lead rise" id="lead">Новый контент каждый день. Присоединяйтесь — бесплатно и без регистрации.</p>
+  <a class="cta rise" id="b1" href="https://t.me/your_channel" target="_blank" rel="noopener nofollow">Перейти в Telegram</a>
+  <a class="cta rise" id="b2" href="https://t.me/your_mirror" target="_blank" rel="noopener nofollow">Перейти в Telegram (зеркало)</a>
+  <footer class="rise" id="footer">Нажимая кнопку, вы подтверждаете, что вам исполнилось 18 лет.</footer>
 </main>
+
 <script>
 var TRACKER = "https://landing-admin-bot.opodilko122.workers.dev";
 
@@ -59,6 +107,7 @@ if (TRACKER) {
   b2.href = TRACKER + "/go/2";
   try { navigator.sendBeacon(TRACKER + "/view"); } catch (e) {}
 }
+  
 fetch("config.json?" + Date.now()).then(function (r) { return r.json(); }).then(function (c) {
   function set(id, t) { if (t) document.getElementById(id).textContent = t; }
   set("title", c.title); set("lead", c.lead); set("footer", c.footer);
@@ -67,7 +116,35 @@ fetch("config.json?" + Date.now()).then(function (r) { return r.json(); }).then(
     if (p[1].text) p[0].textContent = p[1].text;
     if (!TRACKER && p[1].url) p[0].href = p[1].url;
   });
+  if (c.bg) {
+    var im = new Image(), el = document.getElementById("bgimg");
+    im.onload = function () { el.style.backgroundImage = 'url("' + c.bg.replace(/"/g, "%22") + '")'; el.classList.add("on"); };
+    im.src = c.bg;
+  }
 }).catch(function () {});
+(function () {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cv = document.getElementById("fx"), x = cv.getContext("2d"), W, H, P = [], N = 26,
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function size() { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }
+  function mk(init) {
+    return { x: Math.random() * W, y: init ? Math.random() * H : H + 20 * dpr, r: (1 + Math.random() * 3.5) * dpr,
+             s: (0.15 + Math.random() * 0.5) * dpr, a: 0.15 + Math.random() * 0.45, d: Math.random() * 6.28 };
+  }
+  size(); for (var i = 0; i < N; i++) P.push(mk(true));
+  addEventListener("resize", size);
+  (function tick() {
+    x.clearRect(0, 0, W, H);
+    for (var i = 0; i < N; i++) {
+      var p = P[i]; p.y -= p.s; p.d += 0.01; p.x += Math.sin(p.d) * 0.4 * dpr;
+      if (p.y < -20 * dpr) P[i] = p = mk(false);
+      var g = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3);
+      g.addColorStop(0, "rgba(255,150,178," + p.a + ")"); g.addColorStop(1, "rgba(255,61,110,0)");
+      x.fillStyle = g; x.beginPath(); x.arc(p.x, p.y, p.r * 3, 0, 6.28); x.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+})();
 </script>
 </body>
 </html>
