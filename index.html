@@ -18,6 +18,8 @@ body{
   min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;
   padding:calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b));overflow-x:hidden;
 }
+
+/* ---------- Фон ---------- */
 .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:var(--bg)}
 .bg .img{position:absolute;inset:-6%;background:center/cover no-repeat;opacity:0;transition:opacity 1.4s;animation:zoom 30s ease-in-out infinite alternate}
 .bg .img.on{opacity:.6}
@@ -32,6 +34,8 @@ body{
 @keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.15)}}
 @keyframes slide{to{transform:translateX(-50%)}}
 @keyframes zoom{to{transform:scale(1.12) translate(-1.5%,-1%)}}
+
+/* ---------- Карточка ---------- */
 main{
   width:100%;max-width:440px;text-align:center;padding:30px 20px 24px;border-radius:26px;
   background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
@@ -39,10 +43,13 @@ main{
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   box-shadow:0 20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
 }
-.rise{opacity:0;transform:translateY(14px);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+.rise{opacity:0;translate:0 14px;animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
 .rise:nth-child(2){animation-delay:.08s}.rise:nth-child(3){animation-delay:.16s}
 .rise:nth-child(4){animation-delay:.26s}.rise:nth-child(5){animation-delay:.36s}.rise:nth-child(6){animation-delay:.5s}
-@keyframes rise{to{opacity:1;transform:none}}
+@keyframes rise{to{opacity:1;translate:0 0}}
+.cta.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards,pulse 2.4s ease-out infinite}
+#b1.rise{animation-delay:.26s,0s}#b2.rise{animation-delay:.36s,0s}
+h1.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) .08s forwards,shine 6s linear infinite}
 .badge{display:inline-block;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;
   padding:2px 13px;font-weight:700;font-size:.9rem;margin-bottom:18px;box-shadow:0 0 18px rgba(255,61,110,.45)}
 h1{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;line-height:1.15;font-weight:700;letter-spacing:.2px;
@@ -69,7 +76,7 @@ footer{margin-top:26px;color:var(--muted);font-size:.78rem}
 
 @media (prefers-reduced-motion:reduce){
   .cta,.cta::after,.orb,.silk,.bg .img,h1{animation:none}
-  .rise{opacity:1;transform:none;animation:none}
+  .rise,.cta.rise,h1.rise{opacity:1;translate:none;animation:none}
 }
 </style>
 </head>
@@ -99,6 +106,7 @@ footer{margin-top:26px;color:var(--muted);font-size:.78rem}
 </main>
 
 <script>
+/* Адреса вашого Worker-трекера. Щоб вимкнути підрахунок кліків, залиште порожній рядок: "" */
 var TRACKER = "https://landing-admin-bot.opodilko122.workers.dev";
 
 var b1 = document.getElementById("b1"), b2 = document.getElementById("b2");
@@ -107,7 +115,8 @@ if (TRACKER) {
   b2.href = TRACKER + "/go/2";
   try { navigator.sendBeacon(TRACKER + "/view"); } catch (e) {}
 }
-  
+
+/* Тексти, посилання та фон беруться з config.json (змінюються через Telegram-бота) */
 fetch("config.json?" + Date.now()).then(function (r) { return r.json(); }).then(function (c) {
   function set(id, t) { if (t) document.getElementById(id).textContent = t; }
   set("title", c.title); set("lead", c.lead); set("footer", c.footer);
@@ -116,12 +125,14 @@ fetch("config.json?" + Date.now()).then(function (r) { return r.json(); }).then(
     if (p[1].text) p[0].textContent = p[1].text;
     if (!TRACKER && p[1].url) p[0].href = p[1].url;
   });
-  if (c.bg) {
+  if (c.bg) { // необов'язкова картинка на фон: https://... або файл із репозиторію (bg.jpg)
     var im = new Image(), el = document.getElementById("bgimg");
     im.onload = function () { el.style.backgroundImage = 'url("' + c.bg.replace(/"/g, "%22") + '")'; el.classList.add("on"); };
     im.src = c.bg;
   }
 }).catch(function () {});
+
+/* Світні частинки, що повільно піднімаються */
 (function () {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var cv = document.getElementById("fx"), x = cv.getContext("2d"), W, H, P = [], N = 26,
