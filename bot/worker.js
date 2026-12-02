@@ -1,3 +1,4 @@
+// build 2026-12-02-c (оновлення для перезапуску Durable Object)
 // Telegram-адмінка + трекер кліків для лендінгу. Cloudflare Worker + Durable Object (безкоштовно).
 // Змінні: BOT_TOKEN, GITHUB_TOKEN, GH_REPO, GH_BRANCH, ADMIN_IDS, WEBHOOK_SECRET, TZ (необов'язково, напр. Europe/Kyiv)
 // Binding: STATS (Durable Object, клас Stats) — задається у wrangler.toml
